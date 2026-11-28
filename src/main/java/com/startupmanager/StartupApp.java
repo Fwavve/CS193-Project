@@ -3,7 +3,8 @@ public class StartupApp {
     private String name;
     private String executablePath;
     private boolean enabled;
-
+    public StartupApp() {
+    }
     public StartupApp(String name, String executablePath) {
         this.name =name;
         this.executablePath = executablePath;
