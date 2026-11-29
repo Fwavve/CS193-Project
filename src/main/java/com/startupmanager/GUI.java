@@ -35,6 +35,8 @@ public class GUI {
         for (StartupApp app : applications) {
             displayApplication(app);
         }
+
+        updateWindowsStartup();
     }
     private void createWindow() {
         frame =new JFrame("Startup Manager");
@@ -121,13 +123,17 @@ public class GUI {
     private void saveApplications() {
         try {
             Storage.saveApplications(applications);
+            updateWindowsStartup();
         } catch (IOException e) {
-            JOptionPane.showMessageDialog(
-                    frame,
-                    "Could not save applications: " + e.getMessage(),
-                    "Storage Error",
-                    JOptionPane.ERROR_MESSAGE
-            );
+            JOptionPane.showMessageDialog(frame, "Could not save applications: " + e.getMessage(), "Storage Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void updateWindowsStartup() {
+        try {
+            WindowsStartup.updateStartup(applications);
+        } catch (IOException e) {
+            JOptionPane.showMessageDialog(frame, "Could not update Windows startup: " + e.getMessage(), "Startup Error", JOptionPane.ERROR_MESSAGE);
         }
     }
 }
