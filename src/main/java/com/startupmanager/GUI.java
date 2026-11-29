@@ -63,19 +63,40 @@ public class GUI {
         frame.setVisible(true);
     }
 
+
     private void addApplication() {
         JFileChooser fileChooser = new JFileChooser();
         fileChooser.setDialogTitle("Select an Application");
-        int result= fileChooser.showOpenDialog(frame);
-        if (result == JFileChooser.APPROVE_OPTION) {
-            File selectedFile =fileChooser.getSelectedFile();
-            StartupApp app = new StartupApp(selectedFile.getName(), selectedFile.getAbsolutePath());
+        fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
+
+        int result = fileChooser.showOpenDialog(frame);
+        if (result ==JFileChooser.APPROVE_OPTION) {
+            File selectedFile = fileChooser.getSelectedFile();
+            //making sure the selected file exists
+            if (!selectedFile.isFile()) {
+                JOptionPane.showMessageDialog(frame, "Please select a valid application file.", "Invalid Application", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+            String selectedPath = selectedFile.getAbsolutePath();
+            //making sure that user can not add the same app twice
+            for (StartupApp existingApp : applications) {
+                if (existingApp.getExecutablePath().equalsIgnoreCase(selectedPath)) {
+                    JOptionPane.showMessageDialog(frame, "This application has already been added.", "Duplicate Application", JOptionPane.WARNING_MESSAGE);
+                    return;
+                }
+            }
+
+
+            //creating the adding the new application
+            StartupApp app = new StartupApp(
+                    selectedFile.getName(),
+                    selectedPath
+            );
             applications.add(app);
             displayApplication(app);
             saveApplications();
         }
     }
-
 
     private void displayApplication(StartupApp app) {
         JPanel appPanel = new JPanel(new BorderLayout(10,5));
@@ -87,11 +108,7 @@ public class GUI {
         textPanel.add(nameLabel);
         textPanel.add(pathLabel);
         //creates a check box for if the app will be enabled or not
-        JCheckBox enabledCheckBox = new JCheckBox(
-                "Enabled",
-                app.isEnabled()
-        );
-
+        JCheckBox enabledCheckBox = new JCheckBox("Enabled", app.isEnabled());
         enabledCheckBox.addActionListener(e -> {
             app.setEnabled(enabledCheckBox.isSelected());
             saveApplications();
@@ -112,9 +129,7 @@ public class GUI {
         appPanel.add(textPanel, BorderLayout.CENTER);
         appPanel.add(controlPanel, BorderLayout.EAST);
 
-        appPanel.setMaximumSize(
-                new Dimension(Integer.MAX_VALUE, 75)
-        );
+        appPanel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 75));
         appListPanel.add(appPanel);
         appListPanel.revalidate();
         appListPanel.repaint();
